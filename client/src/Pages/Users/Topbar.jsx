@@ -6,8 +6,10 @@ import { Chip, FormControl, Input, InputAdornment, Tooltip } from "@mui/material
 import { PiMagnifyingGlass } from "react-icons/pi";
 import { FiFilter } from "react-icons/fi";
 import CreateUser from "./CreateEmployee";
+import CreateClient from "./CreateClient";
 import Filter from "./Filter";
 import { searchUserReducer } from "../../redux/reducer/user";
+import { useDispatch } from "react-redux";
 
 const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
@@ -21,9 +23,11 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
     ? `Create ${pathname.split("/")[1].slice(0, -1)}`
     : pathname.split("/")[1];
   const descriptionElementRef = useRef(null);
+  const dispatch = useDispatch();
 
   ///////////////////////////////////////// STATES ///////////////////////////////////////////////////
   const [open, setOpen] = useState(false);
+  const [openClient, setOpenClient] = useState(false);
   const [openFilters, setOpenFilters] = useState(false);
   const [scroll, setScroll] = useState("paper");
 
@@ -47,6 +51,11 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
   const handleCreateopen = (scrollType) => () => {
     setOpen(true);
+    setScroll(scrollType);
+  };
+
+  const handleCreateClientOpen = (scrollType) => () => {
+    setOpenClient(true);
     setScroll(scrollType);
   };
 
@@ -106,7 +115,15 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
 
         {showClientTopBar && showCreatePageTopBar && (
           <div className="flex items-center gap-2">
-            <div className="bg-[#ebf2f5] hover:bg-[#dfe6e8] p-1 pl-2 pr-2 rounded-md w-auto">
+            {
+              isFiltered &&
+              <Chip
+                label="Filtered"
+                onDelete={() => setIsFiltered(false)}
+                deleteIcon={<Close />}
+              />
+            }
+            <div className="bg-[#ebf2f5] hover:bg-[#dfe6e8] p-1 pl-2 pr-2 rounded-md w-48">
               <FormControl>
                 <Input
                   name="search"
@@ -120,10 +137,30 @@ const Topbar = ({ view, setView, setIsFiltered, isFiltered }) => {
                 />
               </FormControl>
             </div>
+            <Tooltip title="Filter" arrow placement="top">
+              <div
+                onClick={handleToggleFilters}
+                className={` p-2 rounded-md cursor-pointer ${openFilters
+                  ? "text-[#20aee3] bg-[#e4f1ff]"
+                  : "bg-[#ebf2f5] hover:bg-[#dfe6e8] text-[#a6b5bd]"
+                  }`}>
+                <FiFilter className="text-[25px] " />
+              </div>
+            </Tooltip>
+            <div>
+              <Tooltip title="Add New Client" placement="top" arrow>
+                <div onClick={handleCreateClientOpen("body")}>
+                  <button className="bg-primary-red hover:bg-red-400 transition-all text-white w-[44px] h-[44px] flex justify-center items-center rounded-full shadow-xl">
+                    <Add />
+                  </button>
+                </div>
+              </Tooltip>
+            </div>
           </div>
         )}
       </div>
       <CreateUser open={open} scroll={scroll} setOpen={setOpen} />
+      <CreateClient open={openClient} scroll={scroll} setOpen={setOpenClient} />
       <Filter open={openFilters} setOpen={setOpenFilters} setIsFiltered={setIsFiltered} />
     </div>
   );

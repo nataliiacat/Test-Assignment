@@ -36,28 +36,89 @@ const CreateUser = ({ open, setOpen, scroll }) => {
     email: "",
   }
 
+  const initialErrorState = {
+    firstName: "",
+    lastName: "",
+    username: "",
+    password: "",
+    phone: "",
+    email: "",
+  }
+
   //////////////////////////////////////// STATES /////////////////////////////////////
   const [employeeData, setEmployeeData] = useState(initialEmployeeState);
+  const [errors, setErrors] = useState(initialErrorState);
 
   //////////////////////////////////////// USE EFFECTS /////////////////////////////////////
 
   //////////////////////////////////////// FUNCTIONS /////////////////////////////////////
+  const validateField = (field, value) => {
+    switch (field) {
+      case 'firstName':
+        return value.trim() === '' ? 'First Name is required' : '';
+      case 'lastName':
+        return value.trim() === '' ? 'Last Name is required' : '';
+      case 'username':
+        return value.trim() === '' ? 'Username is required' : '';
+      case 'password':
+        return value.trim() === '' ? 'Password is required' : value.length < 6 ? 'Password must be at least 6 characters' : '';
+      case 'phone':
+        return value.trim() === '' ? 'Phone is required' : !/^\d+$/.test(value) ? 'Phone must contain only numbers' : '';
+      case 'email':
+        return value.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'Please enter a valid email address' : '';
+      default:
+        return '';
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    let isValid = true;
+
+    Object.keys(employeeData).forEach(field => {
+      if (field !== 'email') { // Email is optional
+        const error = validateField(field, employeeData[field]);
+        newErrors[field] = error;
+        if (error) isValid = false;
+      } else {
+        // Validate email only if it's not empty
+        if (employeeData[field].trim() !== '') {
+          const error = validateField(field, employeeData[field]);
+          newErrors[field] = error;
+          if (error) isValid = false;
+        } else {
+          newErrors[field] = '';
+        }
+      }
+    });
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const { firstName, lastName, username, password, phone, email } = employeeData
-    if (!firstName || !lastName || !username || !password || !phone  )
-      return alert("Make sure to provide all the fields")
-    dispatch(createEmployee(employeeData, setOpen));
-    setEmployeeData(initialEmployeeState)
+    
+    if (validateForm()) {
+      dispatch(createEmployee(employeeData, setOpen));
+      setEmployeeData(initialEmployeeState);
+      setErrors(initialErrorState);
+    }
   };
 
   const handleChange = (field, value) => {
-    setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value, }));
+    setEmployeeData((prevFilters) => ({ ...prevFilters, [field]: value }));
+    
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: '' }));
+    }
   };
 
   const handleClose = () => {
     setOpen(false);
-    setEmployeeData(initialEmployeeState)
+    setEmployeeData(initialEmployeeState);
+    setErrors(initialErrorState);
   };
 
   return (
@@ -93,7 +154,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.firstName}
                     onChange={(e) => handleChange('firstName', e.target.value)}
+                    error={!!errors.firstName}
                   />
+                  {errors.firstName && (
+                    <div className="text-red-500 text-sm mt-1">{errors.firstName}</div>
+                  )}
                 </td>
               </tr>
               <tr>
@@ -104,7 +169,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.lastName}
                     onChange={(e) => handleChange('lastName', e.target.value)}
+                    error={!!errors.lastName}
                   />
+                  {errors.lastName && (
+                    <div className="text-red-500 text-sm mt-1">{errors.lastName}</div>
+                  )}
                 </td>
               </tr>
               <tr>
@@ -115,7 +184,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     fullWidth
                     value={employeeData.username}
                     onChange={(e) => handleChange('username', e.target.value)}
+                    error={!!errors.username}
                   />
+                  {errors.username && (
+                    <div className="text-red-500 text-sm mt-1">{errors.username}</div>
+                  )}
                 </td>
               </tr>
               <tr>
@@ -127,7 +200,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     placeholder="Optional"
                     value={employeeData.email}
                     onChange={(e) => handleChange('email', e.target.value)}
+                    error={!!errors.email}
                   />
+                  {errors.email && (
+                    <div className="text-red-500 text-sm mt-1">{errors.email}</div>
+                  )}
                 </td>
               </tr>
               <tr>
@@ -139,7 +216,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     onChange={(e) => handleChange("password", e.target.value)}
                     size="small"
                     fullWidth
+                    error={!!errors.password}
                   />
+                  {errors.password && (
+                    <div className="text-red-500 text-sm mt-1">{errors.password}</div>
+                  )}
                 </td>
               </tr>
               <tr>
@@ -151,7 +232,11 @@ const CreateUser = ({ open, setOpen, scroll }) => {
                     value={employeeData.phone}
                     onChange={(e) => handleChange("phone", e.target.value)}
                     fullWidth
+                    error={!!errors.phone}
                   />
+                  {errors.phone && (
+                    <div className="text-red-500 text-sm mt-1">{errors.phone}</div>
+                  )}
                 </td>
               </tr>
             </table>

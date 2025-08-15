@@ -276,6 +276,10 @@ const Header = () => {
             <TimerOutlined className="mb-1" /> {date.toLocaleTimeString()}
           </Typography>
 
+          <Typography className="text-gray-500 text-sm ml-2">
+            {Intl.DateTimeFormat().resolvedOptions().timeZone}
+          </Typography>
+
           <Tooltip title="Timer" arrow placement="bottom">
             <IconButton className="hover:text-red-400" aria-label="menu">
               <Alarm />

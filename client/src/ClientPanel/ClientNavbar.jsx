@@ -137,6 +137,9 @@ const ClientNavbar = () => {
           <p className="text-sky-400 text-xl gap-1 flex items-center sm:visible invisible">
             <PiTimerLight className="text-[25px]" /> {date.toLocaleTimeString()}
           </p>
+          <p className="text-gray-500 text-sm sm:visible invisible">
+            {Intl.DateTimeFormat().resolvedOptions().timeZone}
+          </p>
         </div>
 
         {/* Right section */}
